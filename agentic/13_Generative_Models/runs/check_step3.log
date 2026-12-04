@@ -1,0 +1,11 @@
+[0] min distance test -> training angles 0.050 deg, val -> training 0.143 deg
+    both baselines reproduce the 8 training images exactly at the training angles
+[1] truth: angle error max 0.446 deg, bob peak min 0.931, blobs [1], passes 1.0000
+[2] nearest: angle error max 22.70 deg; |angle error - distance to training angle| max 0.25 deg; bob peak min 0.946; passes 0.0889 (expected 0.0889: only within 2.0 deg of a training angle)
+[3] cross-fade: centroid error max 0.68 deg (fooled); halfway between training angles: bob peak max 0.477, blobs [2]; 2 blobs at 0.473 of test angles; passes 0.0953
+[4] the bar for steps 4-5 (test grid, 3600 unseen angles):
+    truth       passes 1.0000   pixel MSE mean 0.00000   angle error median  0.15 deg   bob peak median 0.963
+    nearest     passes 0.0889   pixel MSE mean 0.00961   angle error median 11.25 deg   bob peak median 0.949
+    cross-fade  passes 0.0953   pixel MSE mean 0.00786   angle error median 11.11 deg   bob peak median 0.712
+wrote figures/step_3_baselines.png
+All step-3 checks passed.

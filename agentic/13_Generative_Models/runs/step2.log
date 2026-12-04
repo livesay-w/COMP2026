@@ -1,0 +1,33 @@
+﻿d=1: training 200 epochs
+  d=1 epoch    0   rec train/test   715.54 /   715.47   KL train/test   0.00 /   0.00   (0 s)
+  d=1 epoch   25   rec train/test    62.30 /    61.98   KL train/test   4.43 /   4.40   (11 s)
+  d=1 epoch   50   rec train/test    58.49 /    58.60   KL train/test   4.39 /   4.38   (24 s)
+  d=1 epoch   75   rec train/test    57.57 /    58.06   KL train/test   4.35 /   4.35   (36 s)
+  d=1 epoch  100   rec train/test    57.16 /    57.06   KL train/test   4.33 /   4.33   (46 s)
+  d=1 epoch  125   rec train/test    56.92 /    57.14   KL train/test   4.28 /   4.28   (57 s)
+  d=1 epoch  150   rec train/test    56.97 /    56.90   KL train/test   4.30 /   4.31   (67 s)
+  d=1 epoch  175   rec train/test    59.78 /    58.47   KL train/test   4.35 /   4.35   (77 s)
+  d=1 epoch  200   rec train/test    57.78 /    57.76   KL train/test   4.36 /   4.36   (89 s)
+  saved vae_d1.pt
+d=2: training 200 epochs
+  d=2 epoch    0   rec train/test   713.51 /   713.51   KL train/test   0.01 /   0.01   (0 s)
+  d=2 epoch   25   rec train/test    56.98 /    56.95   KL train/test   5.17 /   5.18   (11 s)
+  d=2 epoch   50   rec train/test    56.66 /    56.67   KL train/test   5.01 /   5.02   (22 s)
+  d=2 epoch   75   rec train/test    56.36 /    56.40   KL train/test   4.95 /   4.96   (35 s)
+  d=2 epoch  100   rec train/test    56.42 /    56.38   KL train/test   4.91 /   4.92   (45 s)
+  d=2 epoch  125   rec train/test    56.28 /    56.23   KL train/test   4.78 /   4.78   (56 s)
+  d=2 epoch  150   rec train/test    56.17 /    56.14   KL train/test   4.95 /   4.96   (67 s)
+  d=2 epoch  175   rec train/test    56.24 /    56.29   KL train/test   4.84 /   4.85   (80 s)
+  d=2 epoch  200   rec train/test    56.13 /    56.11   KL train/test   4.90 /   4.90   (91 s)
+  saved vae_d2.pt
+d=3: training 200 epochs
+  d=3 epoch    0   rec train/test   712.17 /   712.21   KL train/test   0.01 /   0.01   (0 s)
+  d=3 epoch   25   rec train/test    57.17 /    57.18   KL train/test   5.42 /   5.43   (11 s)
+  d=3 epoch   50   rec train/test    56.65 /    56.57   KL train/test   5.17 /   5.18   (21 s)
+  d=3 epoch   75   rec train/test    56.52 /    56.54   KL train/test   5.01 /   5.01   (32 s)
+  d=3 epoch  100   rec train/test    56.26 /    56.39   KL train/test   5.09 /   5.09   (42 s)
+  d=3 epoch  125   rec train/test    56.31 /    56.36   KL train/test   4.94 /   4.95   (52 s)
+  d=3 epoch  150   rec train/test    56.09 /    56.15   KL train/test   5.02 /   5.02   (63 s)
+  d=3 epoch  175   rec train/test    56.13 /    56.13   KL train/test   4.98 /   4.99   (73 s)
+  d=3 epoch  200   rec train/test    56.11 /    56.16   KL train/test   4.90 /   4.90   (84 s)
+  saved vae_d3.pt

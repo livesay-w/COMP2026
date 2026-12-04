@@ -1,0 +1,16 @@
+[1] seed 0: training images pass 8/8, pixel MSE max 2.2e-06
+[1] seed 1: training images pass 8/8, pixel MSE max 4.9e-09
+[1] seed 2: training images pass 8/8, pixel MSE max 2.3e-06
+[2] test pass fraction by seed [0.1328 0.1331 0.1311]: spread 0.0019
+[3] test grid, 3600 unseen angles:
+    truth             passes 1.0000   pixel MSE mean 0.00000   angle error median  0.15 deg   bob peak median 0.963
+    nearest           passes 0.0889   pixel MSE mean 0.00961   angle error median 11.25 deg   bob peak median 0.949
+    cross-fade        passes 0.0953   pixel MSE mean 0.00786   angle error median 11.11 deg   bob peak median 0.712
+    model A, seed 0   passes 0.1328   pixel MSE mean 0.00526   angle error median  8.32 deg   bob peak median 0.826
+    model A, seed 1   passes 0.1331   pixel MSE mean 0.00530   angle error median  8.12 deg   bob peak median 0.806
+    model A, seed 2   passes 0.1311   pixel MSE mean 0.00559   angle error median  8.33 deg   bob peak median 0.778
+[4] seed 0: passes only within 3.25 deg of a training angle (cross-fade: 2.25); halfway between training angles bob peak mean 0.172 (cross-fade 0.476), blobs [14  2  0] (counts of 0/1/2); closer to cross-fade than to truth at 0.993 of test angles (MSE to cross-fade 0.00222, to truth 0.00526)
+[4] seed 1: passes only within 3.15 deg of a training angle (cross-fade: 2.25); halfway between training angles bob peak mean 0.142 (cross-fade 0.476), blobs [16  0  0] (counts of 0/1/2); closer to cross-fade than to truth at 1.000 of test angles (MSE to cross-fade 0.00232, to truth 0.00530)
+[4] seed 2: passes only within 3.05 deg of a training angle (cross-fade: 2.25); halfway between training angles bob peak mean 0.126 (cross-fade 0.476), blobs [16  0  0] (counts of 0/1/2); closer to cross-fade than to truth at 0.994 of test angles (MSE to cross-fade 0.00238, to truth 0.00559)
+wrote figures/step_4_model_a.png
+All step-4 validity checks passed.

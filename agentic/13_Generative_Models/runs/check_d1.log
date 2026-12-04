@@ -1,0 +1,8 @@
+[1] brightness at elbow min 0.854, at tip min 0.850; brightest pixel to nearest bob max 0.050 (pixel 0.081)
+    mirror 0.0e+00, periodicity 0.0e+00, 90-deg rotation 0.0e+00
+[2] E0 = 0.8167; max relative energy drift over t = 100: dt = 0.005 6.5e-07, dt = 0.0025 2.1e-08, ratio 30.8 (4th order: 16)
+[3] slow (in phase): omega 1.082392, exact 1.082392 (rel. diff 8.4e-08); leak out of the mode 7.4e-07
+[3] fast (opposite): omega 2.613121, exact 2.613126 (rel. diff 1.9e-06); leak out of the mode 4.0e-07
+[4] separation at t = 60: low energy 2.1e-09, high energy 4.1e+01; high-energy growth rate (Lyapunov estimate) 0.80 per unit time
+wrote figures/d1_double_pendulum.png
+All D1 checks passed.

@@ -1,0 +1,16 @@
+﻿--- d = 1: final rec train/test 57.78 / 57.76 (gap 0.0%), KL per dim [4.365]
+    [1] reconstructed-angle error: median 1.90 deg, 95th pct 3.61 deg, max 137.7 deg, fraction > 10 deg: 0.004
+--- d = 2: final rec train/test 56.13 / 56.11 (gap 0.0%), KL per dim [2.473 2.427]
+    [1] reconstructed-angle error: median 0.28 deg, 95th pct 0.98 deg, max 58.8 deg, fraction > 10 deg: 0.002
+    [3] loop in latent dims [0 1]: winding number +0.000, monotonic steps 0.5539, min/max radius 0.05
+python.exe : Traceback (most recent call last):
+At line:1 char:371
++ ... ve_Models"; & "C:\Users\wrl62\miniconda3\python.exe" -u check_step2.p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\wrl62\COMP2026\agentic\13_Generative_Models\check_step2.py", line 87, in <module>
+    assert abs(abs(winding) - 1) < 1e-6 and mono == 1.0 and rr > 0.2, f"[3] d={d}: latent means do not form a loop"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [3] d=2: latent means do not form a loop

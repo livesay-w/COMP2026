@@ -1,0 +1,10 @@
+[1] model A         seed 0: training images pass 8/8, pixel MSE max 2.2e-06
+[1] model A         seed 1: training images pass 8/8, pixel MSE max 4.9e-09
+[1] model A         seed 2: training images pass 8/8, pixel MSE max 2.3e-06
+[1] B1 (x, y, angle) seed 0: training images pass 8/8, pixel MSE max 4.3e-05
+[1] B1 (x, y, angle) seed 1: training images pass 8/8, pixel MSE max 4.1e-04
+Traceback (most recent call last):
+  File "c:\Users\wrl62\COMP2026\agentic\13_Generative_Models\check_step5.py", line 49, in <module>
+    assert r["passed"].all() and r["mse"].max() < 1e-4, f"[1] {name} seed {s} did not learn the training images"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [1] B1 (x, y, angle) seed 1 did not learn the training images
