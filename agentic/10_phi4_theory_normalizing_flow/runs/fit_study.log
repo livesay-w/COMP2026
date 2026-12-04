@@ -1,0 +1,38 @@
+pairs used: met (8,16) 0.1784, met (12,24) 0.1617, clu (16,32) 0.1552, clu (32,64) 0.1352, clu (64,128) 0.1292, clu (128,256) 0.1260
+[1] L >=  8, omega = 7/4: Delta_sigma = 0.1267 ± 0.0004, chi2 = 26.9  -- equals quotient.fit_replicas
+[1] L >= 16, omega = 7/4: Delta_sigma = 0.1262 ± 0.0005, chi2 = 1.7  -- equals quotient.fit_replicas
+[2] synthetic 1/8 + 0.9 L^-1.3 on the cluster pairs: profile finds omega = 1.30, Delta_sigma = 0.125000, chi2 = 6.0e-26
+
+1. L_min scan, omega = 7/4
+  L >=  8 (6 pairs): Delta_sigma = 0.1267 ± 0.0004   z = +3.9   chi2/dof = 26.9/4
+  L >= 12 (5 pairs): Delta_sigma = 0.1262 ± 0.0005   z = +2.7   chi2/dof = 3.0/3
+  L >= 16 (4 pairs): Delta_sigma = 0.1262 ± 0.0005   z = +2.5   chi2/dof = 1.7/2
+  L >= 32 (3 pairs): Delta_sigma = 0.1257 ± 0.0005   z = +1.4   chi2/dof = 0.6/1
+
+2. Free omega (one correction term)
+  cluster pairs, L >= 16: best omega = 1.56  (chi^2 + 1 band 1.40 ... 1.72),  chi2 = 0.36/1
+     Delta_sigma at best omega = 0.1252 ± 0.0005  (z = +0.5);  over the band: 0.1242 ... 0.1260
+       omega = 0.50: Delta_sigma = 0.1065 ± 0.0011   chi2 =  50.28
+       omega = 1.00: Delta_sigma = 0.1203 ± 0.0006   chi2 =  13.81
+       omega = 1.25: Delta_sigma = 0.1231 ± 0.0005   chi2 =   4.25
+       omega = 1.50: Delta_sigma = 0.1249 ± 0.0005   chi2 =   0.49
+       omega = 1.75: Delta_sigma = 0.1262 ± 0.0005   chi2 =   1.71
+       omega = 2.00: Delta_sigma = 0.1271 ± 0.0004   chi2 =   6.74
+       omega = 2.50: Delta_sigma = 0.1284 ± 0.0004   chi2 =  23.53
+       omega = 3.00: Delta_sigma = 0.1292 ± 0.0004   chi2 =  43.17
+       omega = 4.00: Delta_sigma = 0.1301 ± 0.0004   chi2 =  76.57
+  all pairs, L >= 8     : best omega = 1.29  (chi^2 + 1 band 1.19 ... 1.38),  chi2 = 5.87/3
+     Delta_sigma at best omega = 0.1236 ± 0.0005  (z = -2.6);  over the band: 0.1227 ... 0.1244
+       omega = 0.50: Delta_sigma = 0.1064 ± 0.0010   chi2 =  56.68
+       omega = 1.00: Delta_sigma = 0.1204 ± 0.0006   chi2 =  13.36
+       omega = 1.25: Delta_sigma = 0.1233 ± 0.0005   chi2 =   6.00
+       omega = 1.50: Delta_sigma = 0.1252 ± 0.0005   chi2 =  10.22
+       omega = 1.75: Delta_sigma = 0.1267 ± 0.0004   chi2 =  26.91
+       omega = 2.00: Delta_sigma = 0.1279 ± 0.0004   chi2 =  56.75
+       omega = 2.50: Delta_sigma = 0.1298 ± 0.0004   chi2 = 158.45
+       omega = 3.00: Delta_sigma = 0.1314 ± 0.0003   chi2 = 316.03
+       omega = 4.00: Delta_sigma = 0.1343 ± 0.0003   chi2 = 706.99
+
+3. Two correction terms, omega = 7/4 and 2
+  L >=  8: Delta_sigma = 0.1243 ± 0.0006   a = +11.8 ± 1.7, b = -15.9 ± 3.3   chi2/dof = 3.5/3
+  L >= 16: Delta_sigma = 0.1254 ± 0.0007   a = +6.9 ± 3.2, b = -6.2 ± 6.4   chi2/dof = 0.4/1

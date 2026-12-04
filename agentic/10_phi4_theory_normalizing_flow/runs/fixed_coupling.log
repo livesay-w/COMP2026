@@ -1,0 +1,63 @@
+  replica 0/50 done
+  replica 1/50 done
+  replica 2/50 done
+  replica 3/50 done
+  replica 4/50 done
+  replica 5/50 done
+  replica 6/50 done
+  replica 7/50 done
+  replica 8/50 done
+  replica 9/50 done
+  replica 10/50 done
+  replica 11/50 done
+  replica 12/50 done
+  replica 13/50 done
+  replica 14/50 done
+  replica 15/50 done
+  replica 16/50 done
+  replica 17/50 done
+  replica 18/50 done
+  replica 19/50 done
+  replica 20/50 done
+  replica 21/50 done
+  replica 22/50 done
+  replica 23/50 done
+  replica 24/50 done
+  replica 25/50 done
+  replica 26/50 done
+  replica 27/50 done
+  replica 28/50 done
+  replica 29/50 done
+  replica 30/50 done
+  replica 31/50 done
+  replica 32/50 done
+  replica 33/50 done
+  replica 34/50 done
+  replica 35/50 done
+  replica 36/50 done
+  replica 37/50 done
+  replica 38/50 done
+  replica 39/50 done
+  replica 40/50 done
+  replica 41/50 done
+  replica 42/50 done
+  replica 43/50 done
+  replica 44/50 done
+  replica 45/50 done
+  replica 46/50 done
+  replica 47/50 done
+  replica 48/50 done
+  replica 49/50 done
+  replica 50/50 done
+[1] Delta_sigma_eff at each pair's own crossing, all 51 replicas, equals quotient.py (worst 0.0e+00)
+
+Delta_sigma_eff(L) at fixed m2 (cluster chains, reweighted)
+   m2        (16,32)          (32,64)          (64,128)          (128,256)          omega = 7/4 fit, all 4 pairs
+  -3.8250    0.1278 ± 0.0014  0.1216 ± 0.0012  0.1191 ± 0.0016  0.1028 ± 0.0015   0.1120 ± 0.0007 (z = -17.4), chi2/dof = 87.3/2
+  -3.8245    0.1287 ± 0.0014  0.1233 ± 0.0012  0.1225 ± 0.0016  0.1091 ± 0.0016   0.1165 ± 0.0008 (z = -11.1), chi2/dof = 48.8/2
+  -3.8240    0.1295 ± 0.0014  0.1251 ± 0.0012  0.1259 ± 0.0016  0.1157 ± 0.0016   0.1210 ± 0.0008 (z = -5.0), chi2/dof = 21.5/2
+  -3.8235    0.1304 ± 0.0014  0.1269 ± 0.0012  0.1294 ± 0.0016  0.1227 ± 0.0017   0.1256 ± 0.0008 (z = +0.8), chi2/dof = 6.4/2
+  -3.8230    0.1313 ± 0.0014  0.1286 ± 0.0012  0.1330 ± 0.0016  0.1299 ± 0.0018   0.1302 ± 0.0008 (z = +6.3), chi2/dof = 4.3/2
+  -3.8225    0.1322 ± 0.0014  0.1304 ± 0.0012  0.1367 ± 0.0017  0.1375 ± 0.0018   0.1348 ± 0.0008 (z = +11.6), chi2/dof = 15.4/2
+  -3.8220    0.1331 ± 0.0014  0.1323 ± 0.0012  0.1405 ± 0.0017  0.1454 ± 0.0019   0.1394 ± 0.0009 (z = +16.7), chi2/dof = 39.6/2
+saved runs/fixed_coupling.npz

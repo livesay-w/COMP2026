@@ -1,0 +1,12 @@
+[1] full-action change = local_action change for 200 random single-site moves (worst 2.8e-14)
+[2] free theory log Z: grid 0.96770369, exact 0.96770393
+    fine-grid marginals integrate to 1.000023 (one site), 1.000045 (pair); must be 1
+    exact at m2 = -5.0, lam = 1.0: log Z = 5.758076, <phi^2> = 1.02476, <phi^4> = 1.42377, <M^2> = 0.93777
+running 1000000 sweeps of phi4.metropolis on L = 2 ...
+[3] acceptance 0.343
+    <phi^2>   : chain 1.02503 ± 0.00115   exact 1.02476   z = +0.24
+    <phi^4>   : chain 1.42503 ± 0.00244   exact 1.42377   z = +0.52
+    <M^2>     : chain 0.93791 ± 0.00134   exact 0.93777   z = +0.10
+    frac M > 0: chain 0.49170 ± 0.00743   exact 0.50000   z = -1.12
+[4] log(time fraction) vs S_b over 828 boxes: slope = -0.9953 (exact -1), intercept = -9.4041 (exact log(h^4 / Z) = -9.4232)
+saved runs/metropolis_demo.npz

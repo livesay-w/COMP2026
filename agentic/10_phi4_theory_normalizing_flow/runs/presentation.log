@@ -1,0 +1,24 @@
+﻿    copied figures/step_1c_metropolis_vs_action.gif -> figures/presentation/presentation_02_metropolis_vs_action.gif
+    copied figures/step_1c_metropolis_vs_action.png -> figures/presentation/presentation_02_metropolis_vs_action.png
+    copied figures/step_6d_critical_cost.png -> figures/presentation/presentation_06_cost_at_critical_point.png
+[01] <phi^2>: Metropolis 1.0241 vs exact 1.0247 (z = -1.21);  downhill 1.250 (the minimum of S is phi^2 = 1.25);  random walk 1506 and growing
+    wrote figures/presentation/presentation_01_acceptance_rule.png
+[03] fraction with M > 0: local 1.000, with flip 0.511 (exact 0.5);  <|M|> 0.8476 vs 0.8491 (the flip leaves |M| alone)
+    wrote figures/presentation/presentation_03_global_flip.png
+[04] fluctuation peak per L: L=8: -3.547, L=16: -3.653, L=24: -3.700, L=32: -3.739  (all above m2_c = -3.8234, moving toward it)
+    wrote figures/presentation/presentation_04_critical_point.png
+[05] tau_int(M^2) at m2 = -3.825: L=8 47, L=32 715 sweeps (match runs/critical_cost.npz)
+    wrote figures/presentation/presentation_05_critical_slowing_down.png
+[07] <S/V>: untrained flow 3.991 (exact for N(0,1) noise: 4), trained flow 0.298, Metropolis 0.305
+    wrote figures/presentation/presentation_07_flow_training.png
+[08] L = 8, reverse KL: U4 flow MCMC 0.591 ± 0.003 vs Metropolis 0.584 ± 0.003 (z = +1.7);  smallest |M| proposed 0.002
+[08] L = 16, reverse KL: U4 flow MCMC 0.624 ± 0.005 vs Metropolis 0.593 ± 0.004 (z = +4.5);  smallest |M| proposed 0.262
+[08] L = 16, + forward KL: U4 flow MCMC 0.605 ± 0.007 vs Metropolis 0.593 ± 0.004 (z = +1.5);  smallest |M| proposed 0.033
+    wrote figures/presentation/presentation_08_flow_blind_spot.png
+[09] L=32, m2=-3.825: CPU seconds per independent sample: Metropolis 0.169, cluster 0.0138  (ratio 12)
+    wrote figures/presentation/presentation_09_cluster_vs_metropolis.png
+[10] L=64: 867 clusters, largest 2921 sites (71%);  |phi| unchanged: True;  bonds only join equal signs: True;  flipped sites = flipped clusters: True
+    wrote figures/presentation/presentation_10_what_a_cluster_is.png
+[11] Delta_sigma_eff: met (8,16) 0.1784(100), met (12,24) 0.1617(100), clu (16,32) 0.1552(8), met (16,32) 0.1542(79), clu (32,64) 0.1352(8), clu (64,128) 0.1292(8), clu (128,256) 0.1260(10)
+    wrote figures/presentation/presentation_11_result.png
+All presentation checks passed.

@@ -1,0 +1,14 @@
+Metropolis sweep : L=8: 0.171 ms  L=16: 0.162 ms  L=32: 0.236 ms  L=64: 0.576 ms  L=128: 1.949 ms  L=256: 7.531 ms
+cluster update   : L=16: 0.470 ms  L=32: 0.675 ms  L=64: 1.352 ms  L=128: 3.788 ms  L=256: 13.979 ms
+flow proposal    : L=8: 0.423 ms  L=16: 1.667 ms
+flow L=8 tau_int(M^2) in proposals: m2=-2.00: 16.5  m2=-2.60: 10.2  m2=-3.20: 20.7  m2=-3.80: 48.0
+[1] Metropolis L=16 peak tau = 219 sweeps (6a: 219);  cluster L=256 max tau = 26.1 updates (7f: 26)
+[2] cluster update at L=256: 14.0 ms on one core (7f: 15 ms alone, 40 ms with 8 chains in parallel)
+[3] m2 = -3.775 ... -3.875: Metropolis tau = 50, 108, 188, 443, 753 for L = 8..32  ->  tau ~ L^1.97;   cluster tau = 17.5, 20.5, 20.8, 21.0, 23.7 for L = 16..256
+reweighting factor at (128,256): 2.77 (error ratio linear / reweighted, squared)
+CPU time (one core) for the 7f data, Delta_sigma_eff(128,256) to ± 0.0010:
+    cluster + reweighting                      7.7 h  (0.00088 years)
+    cluster, linear interpolation             21.5 h  (0.0025 years)
+    Metropolis + reweighting                6920.0 h  (0.79 years)
+    Metropolis, linear interpolation       19195.7 h  (2.2 years)
+saved runs/critical_cost.npz

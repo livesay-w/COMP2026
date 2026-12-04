@@ -1,0 +1,16 @@
+﻿6000 cluster configs (every 10 updates) in 28 s
+step     0   reverse  -188.782   forward  162.626   fwd train/test  160.697 /  158.097   ESS 0.199   (4 s)
+step   250   reverse  -188.369   forward  155.604   fwd train/test  158.899 /  156.461   ESS 0.207   (104 s)
+step   500   reverse  -188.862   forward  158.451   fwd train/test  158.509 /  156.160   ESS 0.194   (196 s)
+step   750   reverse  -188.632   forward  158.732   fwd train/test  158.455 /  156.083   ESS 0.269   (284 s)
+step  1000   reverse  -188.875   forward  158.764   fwd train/test  158.268 /  155.988   ESS 0.127   (373 s)
+step  1250   reverse  -188.666   forward  155.059   fwd train/test  158.418 /  156.056   ESS 0.257   (462 s)
+step  1500   reverse  -188.482   forward  151.443   fwd train/test  158.043 /  155.791   ESS 0.137   (550 s)
+step  1750   reverse  -188.468   forward  155.495   fwd train/test  158.563 /  156.279   ESS 0.059   (645 s)
+step  2000   reverse  -188.809   forward  157.244   fwd train/test  158.090 /  155.804   ESS 0.296   (730 s)
+step  2250   reverse  -188.481   forward  157.719   fwd train/test  158.064 /  155.814   ESS 0.194   (816 s)
+step  2500   reverse  -189.118   forward  158.229   fwd train/test  157.855 /  155.679   ESS 0.362   (901 s)
+step  2750   reverse  -189.055   forward  156.006   fwd train/test  157.898 /  155.678   ESS 0.113   (985 s)
+step  3000   reverse  -188.958   forward  153.638   fwd train/test  157.909 /  155.788   ESS 0.069   (1075 s)
+saved crit_fkl_L16_m-3.80.pt (1078 s)
+500000 proposals + chain in 306 s, acceptance 0.199
