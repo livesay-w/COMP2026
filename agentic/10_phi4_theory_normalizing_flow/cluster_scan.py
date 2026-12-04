@@ -60,6 +60,14 @@ CONFIGS = {
     # Run: python -u cluster_scan.py prod256 8   then add "prod256" to quotient.CLUSTER_RUNS.
     "prod256": dict(grids={256: np.round(np.linspace(-3.812, -3.840, 8), 5)}, lam=1.0,
                     n_updates={256: 200000}, n_therm={256: 3000}, step=1.5, seed=13),
+    # Step 7j: L = 512, for the pair (256,512). (128,256) crossed at m2_x = -3.8233, so the grid is centred on -3.8235.
+    # The window shrinks like 1/L: half the width and half the spacing of prod256 (0.002), which keeps neighbouring E
+    # means ~0.6 std apart (std(E) ~ L, shift in <E> = var(E) * dm2). Cost: 105 ms/update alone vs 20 ms at L = 256
+    # measured the same day (2026-12-03), so ~5x the 114 min of prod256 -> ~10 h on 8 workers estimated; measured with
+    # 8 workers: 348 ms/update -> ~20 h. Checkpointed.
+    # Run: python -u cluster_scan.py prod512 8   then add "prod512" to quotient.CLUSTER_RUNS.
+    "prod512": dict(grids={512: np.round(np.linspace(-3.8165, -3.8305, 8), 5)}, lam=1.0,
+                    n_updates={512: 200000}, n_therm={512: 4000}, step=1.5, seed=14),
 }
 
 
@@ -70,7 +78,9 @@ def point_file(name, L, m2):
 # Checkpointing (added after the laptop died 30 min into the first L = 256 run, losing all 8 chains): every chain saves its
 # full state (field, RNG state, records so far) every CHECKPOINT_EVERY updates, and a rerun resumes from there. The resumed
 # chain uses the same random stream, so it is bit-for-bit the uninterrupted chain (check_cluster.py [5]).
-CHECKPOINT_EVERY = 5000  # updates; ~3.5 min at L = 256 with 8 workers
+# Updates between saves: ~1.7 min at L = 256 and ~15 min at L = 512 with 8 workers (measured 2026-12-03: 5000 updates
+# took 29 min at L = 512). Not part of the chain's parameters, so changing it does not block resuming.
+CHECKPOINT_EVERY = 2500
 
 
 def checkpoint_file(name, L, m2):
@@ -129,6 +139,8 @@ def run_point(name, L, m2, lam, n_updates, n_therm, step, seed):
     while state["t"] < n_therm + n_updates:
         advance(state, L, m2, lam, n_updates, n_therm, step, CHECKPOINT_EVERY)
         save_state(ck, state, params)
+        print(f"L={L:3d}  m2={m2:+.5f}  checkpoint at update {state['t']} of {n_therm + n_updates}  "
+              f"({(time.time() - t0) / 60:.0f} min)", flush=True)
     rec, acc = state["rec"], state["n_accept"] / (n_updates * L * L)
     np.savez(out, M=rec[:, 0], phi2=rec[:, 1], snap=state["phi"], acc=acc, m2=m2, lam=lam, n_updates=n_updates,
              n_therm=n_therm, step=step, seed=seed, seconds=time.time() - t0)  # seconds: since the last (re)start

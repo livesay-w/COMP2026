@@ -14,8 +14,10 @@ Warm start: runs/crit_sym_L16_m-3.80.pt, the attempt 2/3 flow. Same architecture
 Each stage is saved and skipped when rerun.
 
 Run (Python311): python -u critical_fkl.py > runs/critical_fkl.log
+       longer chain from the same flow: python -u critical_fkl.py 2000000 > runs/critical_fkl_N2000000.log
 """
 import math
+import sys
 import time
 from pathlib import Path
 
@@ -36,7 +38,11 @@ N_STEPS, LOG_EVERY = 3000, 250
 
 CONFIGS_FILE = RUNS / "crit_fkl_configs_L16.npz"
 FLOW_FILE = RUNS / "crit_fkl_L16_m-3.80.pt"
-SAMPLES_FILE = RUNS / f"crit_fkl_samples_L16_N{N_SAMPLES}.npz"
+def fkl_samples_file(n):
+    return RUNS / f"crit_fkl_samples_L16_N{n}.npz"
+
+
+SAMPLES_FILE = fkl_samples_file(N_SAMPLES)
 
 
 def cluster_configs(rng):
@@ -113,12 +119,15 @@ if __name__ == "__main__":
                     "seconds": time.time() - t0}, FLOW_FILE)
         print(f"saved {FLOW_FILE.name} ({time.time() - t0:.0f} s)", flush=True)
 
-    if SAMPLES_FILE.exists():
-        print(f"samples already done ({SAMPLES_FILE.name})")
+    # Same seeds for any n: the first 500k proposals (and chain steps) of a longer run are those of the 500k run.
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else N_SAMPLES
+    out = fkl_samples_file(n)
+    if out.exists():
+        print(f"samples already done ({out.name})")
     else:
         torch.manual_seed(42)
         t0 = time.time()
-        M, logw = flow_m_logw(Z2Symmetrized(flow), N_SAMPLES, M2_C, LAM)
+        M, logw = flow_m_logw(Z2Symmetrized(flow), n, M2_C, LAM)
         idx, accepted = independence_metropolis(logw, np.random.default_rng(42))
-        print(f"{N_SAMPLES} proposals + chain in {time.time() - t0:.0f} s, acceptance {accepted[1:].mean():.3f}")
-        np.savez(SAMPLES_FILE, M=M, logw=logw, idx=idx, accepted=accepted, L=L, m2=M2_C, lam=LAM)
+        print(f"{n} proposals + chain in {time.time() - t0:.0f} s, acceptance {accepted[1:].mean():.3f}")
+        np.savez(out, M=M, logw=logw, idx=idx, accepted=accepted, L=L, m2=M2_C, lam=LAM)

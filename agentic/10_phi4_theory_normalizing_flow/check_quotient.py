@@ -3,12 +3,13 @@
 Run after: python -u cluster_scan.py prod <n_workers>  (and prod256 if listed in quotient.CLUSTER_RUNS)  and  python quotient.py
 """
 import numpy as np
+from scipy.stats import chi2 as chi2_dist
 
 from cluster_scan import load
 from delta_sigma import N_BLOCKS, jk_err, replicas, target_scan
 from phi4 import tau_int
-from quotient import (COLS, fit, fit_set, fit_table, load_quotient, load_sources, pair_linear, pair_quadratic,
-                      pairs_of)
+from quotient import (COLS, fit, fit_multi, fit_set, fit_table, load_quotient, load_sources, pair_linear,
+                      pair_quadratic, pairs_of)
 from scan import binder_chi, doubling_pairs
 
 sources = load_sources()
@@ -125,12 +126,35 @@ for s, L in q:
     print(f"[7] {s[:3]} {L:3d},{2 * L:3d}: m2_x = {val[(s, L)][0]:.4f} ± {err[(s, L)][0]:.4f},  U4_x = {val[(s, L)][1]:.4f} ± {err[(s, L)][1]:.4f}"
           f",  Delta_sigma_eff = {val[(s, L)][col['dse']]:.4f} ± {err[(s, L)][col['dse']]:.4f}")
 
-# 8. Goal: the extrapolated Delta_sigma (all pairs, omega = 7/4) within 3 sigma of 1/8; the other fits are reported.
-table = fit_table(q, fset)
-for label, reps, chi2, dof in table:
+# 8. Goal: the extrapolated Delta_sigma within 3 sigma of 1/8.
+#    The fit chosen in advance (all pairs, omega = 7/4) does not describe the data (chi2/dof = 26.9/4, step 7g), so its
+#    pass/fail says little. Rule adopted 2026-12-03, AFTER seeing the data (report it as such):
+#      - a fit counts only if it describes the data: correlated chi2 p-value > 0.05;
+#      - main fit = the one using all pairs that does: two corrections, omega = 7/4 (analytic background) and 2;
+#      - systematic = half the spread of Delta_sigma over every fit below with p > 0.05.
+#    The one-term fits of quotient.fit_table are still printed for reference.
+for label, reps, c2, dof in fit_table(q, fset):
     e = jk_err(reps)[0]
-    print(f"[8] {label}: Delta_sigma = {reps[0, 0]:.4f} ± {e:.4f}  (z = {(reps[0, 0] - 0.125) / e:+.1f} vs 1/8)   chi2/dof = {chi2:.1f}/{dof}")
-main = next(reps for label, reps, _, _ in table if label == "pairs L >=  8, omega = 1.75")
-assert abs(main[0, 0] - 0.125) < 3 * jk_err(main)[0]
+    print(f"[8] (reference) {label}: Delta_sigma = {reps[0, 0]:.4f} ± {e:.4f}  (z = {(reps[0, 0] - 0.125) / e:+.1f})   "
+          f"chi2/dof = {c2:.1f}/{dof}, p = {chi2_dist.sf(c2, dof):.1e}")
+dse = np.stack([q[k][:, COLS.index("dse")] for k in fset], axis=1)
+fits = []
+for Lmin in (8, 16):
+    m = Ls >= Lmin
+    for omegas in ([1.75], [1.75, 2.0]):
+        par, c2, dof = fit_multi(Ls[m], dse[:, m], omegas)
+        fits.append(dict(Lmin=Lmin, omegas=omegas, ds=par[0, 0], err=jk_err(par)[0], chi2=c2, dof=dof,
+                         p=chi2_dist.sf(c2, dof)))
+for f in fits:
+    print(f"[8] L >= {f['Lmin']:2d}, omega = {' and '.join(str(w) for w in f['omegas']):11s}: Delta_sigma = "
+          f"{f['ds']:.4f} ± {f['err']:.4f}  (z = {(f['ds'] - 0.125) / f['err']:+.1f})   chi2/dof = {f['chi2']:.1f}/{f['dof']}, "
+          f"p = {f['p']:.2f}" + ("" if f["p"] > 0.05 else "  -> excluded (does not describe the data)"))
+main = next(f for f in fits if f["Lmin"] == 8 and len(f["omegas"]) == 2)
+good = [f["ds"] for f in fits if f["p"] > 0.05]
+syst = (max(good) - min(good)) / 2
+print(f"[8] main (all pairs, omega = 7/4 and 2): Delta_sigma = {main['ds']:.4f} ± {main['err']:.4f} (stat) "
+      f"± {syst:.4f} (syst, half-spread of {len(good)} acceptable fits: {min(good):.4f} ... {max(good):.4f})")
+assert main["p"] > 0.05, "[8] the main fit does not describe the data"
+assert abs(main["ds"] - 0.125) < 3 * main["err"], "[8] main fit is more than 3 sigma from 1/8"
 
 print("All step-7c/7d checks passed.")

@@ -13,7 +13,8 @@
     wrote figures/presentation/presentation_07_flow_training.png
 [08] L = 8, reverse KL: U4 flow MCMC 0.591 ± 0.003 vs Metropolis 0.584 ± 0.003 (z = +1.7);  smallest |M| proposed 0.002
 [08] L = 16, reverse KL: U4 flow MCMC 0.624 ± 0.005 vs Metropolis 0.593 ± 0.004 (z = +4.5);  smallest |M| proposed 0.262
-[08] L = 16, + forward KL: U4 flow MCMC 0.605 ± 0.007 vs Metropolis 0.593 ± 0.004 (z = +1.5);  smallest |M| proposed 0.033
+[08] L = 16, + forward KL: longest stuck stretch 51376 of 2000000 steps, on a proposal with M = +0.178
+[08] L = 16, + forward KL: U4 flow MCMC 0.597 ± 0.007 vs Metropolis 0.593 ± 0.004 (z = +0.5);  smallest |M| proposed 0.012
     wrote figures/presentation/presentation_08_flow_blind_spot.png
 [09] L=32, m2=-3.825: CPU seconds per independent sample: Metropolis 0.169, cluster 0.0138  (ratio 12)
     wrote figures/presentation/presentation_09_cluster_vs_metropolis.png

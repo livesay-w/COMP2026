@@ -4,7 +4,8 @@ the 6b Metropolis chains and the 7d/7f cluster chains.
   (a) Binder crossings locate m2_c (m2 plays the role of temperature: m2 > m2_c disordered/hot, m2 < m2_c ordered/cold).
   (b) CPU seconds per independent sample vs m2: Metropolis slows down at m2_c; cluster and flow points for comparison.
   (c) The same cost at m2_c vs L: Metropolis ~ L^(2+z), cluster ~ L^2, flow at L = 8 and 16. The L = 16 flow is the
-      forward-KL one (6c attempt 4, runs/crit_fkl_samples_L16_N500000.npz); the reverse-KL L = 16 chain was biased.
+      forward-KL one (6c attempt 4, 2M proposals: runs/crit_fkl_samples_L16_N2000000.npz); the reverse-KL L = 16 chain
+      was biased. Its tau_int is a lower bound: it grew from 900 (500k) to 4500 (2M) as rarer, heavier proposals appeared.
   (d) CPU time to produce the 7f data (pair (128,256), Delta_sigma_eff to ± 0.0010) with and without each method.
 
 Writes figures/step_6d_critical_cost.png.  Run with miniconda base: python plot_critical_cost.py
@@ -37,12 +38,13 @@ t_met_at = lambda L: t_met[L] if L in t_met else float(np.exp(log_t(L)))
 
 # Flow at L = 16, m2 = -3.80: the forward-KL chain (6c attempt 4). Same architecture as the benchmarked 6c flow, so
 # t_flow[16] is its time per proposal. Cost ratios at m2_c, L = 16, against Metropolis and cluster, for panel (d).
-fkl = np.load(HERE / "runs" / "crit_fkl_samples_L16_N500000.npz")
+# tau from the 2M-proposal chain; a lower bound, since it was still growing with the chain length (6c long run).
+fkl = np.load(HERE / "runs" / "crit_fkl_samples_L16_N2000000.npz")
 fkl_m2, fkl_cost = float(fkl["m2"]), tau_int(fkl["M"][fkl["idx"]] ** 2) * t_flow[16]
 ratio_met16 = fkl_cost / (d["tau_met_c"][list(d["L_fine"]).index(16)] * t_met[16])
 ratio_cl16 = fkl_cost / (d["tau_cl_c"][list(d["L_cl"]).index(16)] * t_cl[16])
-print(f"flow L=16 (forward KL): {fkl_cost:.2f} s per independent sample = {ratio_met16:.0f}x Metropolis, "
-      f"{ratio_cl16:.0f}x cluster")
+print(f"flow L=16 (forward KL): >= {fkl_cost:.2f} s per independent sample = >= {ratio_met16:.0f}x Metropolis, "
+      f">= {ratio_cl16:.0f}x cluster")
 
 
 def human(seconds):
@@ -122,7 +124,9 @@ axC.loglog(d["L_cl"], d["tau_cl_c"] * d["t_cl"], color=CL, lw=2, marker="s", ms=
 axC.loglog([8], [d["flow_tau_L8"][-1] * t_flow[8]], color=FLOW, lw=0, marker="D", ms=8, mec=SURFACE, mew=1.5,
            label="normalizing flow, L = 8")
 axC.loglog([16], [fkl_cost], color=FLOW, lw=0, marker="D", ms=8, mec=SURFACE, mew=1.5,
-           label="normalizing flow, L = 16 (forward KL on cluster samples, 6c)")
+           label="normalizing flow, L = 16 (forward KL, 6c): lower bound")
+axC.annotate("", xy=(16, fkl_cost * 4), xytext=(16, fkl_cost * 1.25), arrowprops=dict(arrowstyle="->", color=FLOW, lw=1.5))
+axC.set_ylim(5e-3, 3e3)  # headroom so the legend clears the flow point's lower-bound arrow
 ratio = np.exp(d["logA"]) * 256 ** d["z"] * t_met[256] / (d["tau_cl_c"][-1] * t_cl[256])
 axC.annotate(f"× {ratio:,.0f}", xy=(256, d["tau_cl_c"][-1] * t_cl[256] * ratio ** 0.5), color=INK, fontsize=11,
              ha="right", xytext=(-8, 0), textcoords="offset points")
@@ -144,8 +148,8 @@ y = np.arange(4)[::-1] + 1
 for yy, i, c, hh in zip(y, order, colors, hatch):
     axD.barh(yy, secs[i], color=c if not hh else SURFACE, edgecolor=c, hatch=hh, lw=1.5, height=0.62)
     axD.text(secs[i] * 1.25, yy, human(secs[i]), va="center", fontsize=10.5, color=INK)
-axD.text(1.2 * 3600, 0, f"not run at L = 128, 256. Unbiased at L = 16 only with forward-KL training on\n"
-         f"cluster samples (6c), and then one sample costs {ratio_met16:.0f}× Metropolis, {ratio_cl16:.0f}× cluster",
+axD.text(1.2 * 3600, 0, f"not run at L = 128, 256. At L = 16 (forward KL on cluster samples, 6c) one sample\n"
+         f"costs ≥ {ratio_met16:.0f}× Metropolis, ≥ {ratio_cl16:.0f}× cluster: rare heavy proposals stall the chain",
          va="center", fontsize=9.5, color=MUTED)
 short = {"Metropolis, linear interpolation": "Metropolis\n+ linear interp.", "Metropolis + reweighting":
          "Metropolis\n+ reweighting", "cluster, linear interpolation": "cluster\n+ linear interp.",

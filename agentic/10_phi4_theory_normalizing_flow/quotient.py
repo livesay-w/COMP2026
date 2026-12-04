@@ -176,6 +176,20 @@ def fit_replicas(dse_reps, Ls, omega):
     return reps, float(res @ np.linalg.solve(cov, res)), len(Ls) - 2
 
 
+def fit_multi(Ls, reps, omegas):
+    """Fit every replica to Delta_sigma + sum_i a_i L^(-omega_i), weights fixed from the full jackknife errors.
+    reps: (n_blocks + 1, n_pairs), row 0 the full estimate. Returns (parameter replicas, correlated chi^2, dof).
+    With one omega it equals fit_replicas (fit_study.py [1]). Moved here from fit_study.py for check_quotient.py [8]."""
+    Ls = np.asarray(Ls, dtype=float)
+    err = jk_err(reps)
+    A = np.stack([np.ones_like(Ls)] + [Ls**-w for w in omegas], axis=1)
+    par = np.array([np.linalg.lstsq(A / err[:, None], row / err, rcond=None)[0] for row in reps])
+    res = reps[0] - A @ par[0]
+    loo = reps[1:]
+    cov = (len(loo) - 1) * np.cov(loo.T, bias=True)
+    return par, float(res @ np.linalg.solve(cov, res)), len(Ls) - A.shape[1]
+
+
 def fit_table(q, fset):
     """All extrapolations reported, each as (label, fit replicas, chi^2, dof)."""
     rows = []

@@ -1,0 +1,20 @@
+﻿[0] first 500000 proposals and chain steps identical to the 500k run: True
+[1] U4 : Metropolis 6b 0.5930 ± 0.0043   cluster 7d 0.5904 ± 0.0009   (z +0.6)   combined 0.5905 ± 0.0008
+[1] chi: Metropolis 6b 74.8871 ± 1.2016   cluster 7d 75.2407 ± 0.3072   (z -0.3)   combined 75.2190 ± 0.2976
+    acceptance 0.194, min |M| of 2000000 proposals 0.012
+[4] first   500,000: U4 0.6046 ± 0.0066 (z +2.1)   chi 78.708 ± 1.484 (z +2.3)
+[4] first 1,000,000: U4 0.5879 ± 0.0110 (z -0.2)   chi 75.003 ± 2.306 (z -0.1)
+[4] first 2,000,000: U4 0.5966 ± 0.0067 (z +0.9)   chi 76.514 ± 1.430 (z +0.9)
+[3] tau_int(M^2) 4512 proposals -> 9 tau per block (need >= 10)
+python.exe : Traceback (most recent call last):
+At line:1 char:382
++ ... zing_flow"; & "C:\Program Files\Python311\python.exe" -u check_critic ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\wrl62\COMP2026\agentic\10_phi4_theory_normalizing_flow\check_critical_fkl_long.py", line 69, in 
+<module>
+    assert per_block >= 10
+           ^^^^^^^^^^^^^^^
+AssertionError

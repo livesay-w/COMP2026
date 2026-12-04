@@ -37,7 +37,7 @@ steps 1c, 7g and 7h, use miniconda base (`C:\Users\wrl62\miniconda3\python.exe`,
 | 5 | `train.py sym`, `flow_mcmc.py sym` | done | All 9 observables agree with Metropolis |
 | 6a | `scan.py coarse` | done | One U₄ crossing at m² ≈ −3.82 |
 | 6b | `scan.py fine` | done | m²_c = −3.806, γ/ν = 1.68 ± 0.03 |
-| 6c | `critical.py`, `critical_fkl.py` | done (L = 16 marginal) | L = 8 passes; L = 16 fails with reverse KL (coverage hole), passes with forward KL on cluster samples (U₄ z = +1.5) at 49× Metropolis cost |
+| 6c | `critical.py`, `critical_fkl.py` | done; L = 16 long run [3] **fails** | L = 8 passes; L = 16 fails with reverse KL (coverage hole). Forward KL on cluster samples reaches the gap: 2M proposals agree with the reference (U₄ z = +0.9), but rare heavy proposals stall the chain (τ ≥ 4500, ≥ 250× Metropolis cost), so the errors are unreliable |
 | 6d | `critical_cost.py` (benchmarks + existing chains) | done | 7f data: 7.7 CPU-h with cluster + reweighting vs ~2.2 CPU-years with plain Metropolis |
 | 7a/7b | `delta_sigma.py`, `flow_fixed_u4.py` | done (first pass) | Δσ = 0.169 ± 0.017, precision limited |
 | 7d | `cluster.py`, `cluster_scan.py` | done | Cluster τ_int flat in L |
@@ -46,6 +46,8 @@ steps 1c, 7g and 7h, use miniconda base (`C:\Users\wrl62\miniconda3\python.exe`,
 | 7f | `cluster_scan.py prod256` | done; [8] **fails** | Δσ_eff(128,256) = 0.1260 ± 0.0010; fit Δσ = 0.1262 ± 0.0005 |
 | 7g | `fit_study.py` (analysis only) | done | Correction form moves Δσ over 0.1242–0.1262; two-term fit of all pairs 0.1243(6), χ²/dof = 3.5/3 |
 | 7h | `fixed_coupling.py` (analysis only) | done | At m² = −3.8235: 0.1256(8); too sensitive to m²_c to be independent |
+| 7i | `check_quotient.py` [8] main-fit rule | done; [8] **passes** | Δσ = 0.1243 ± 0.0006 (stat) ± 0.0009 (syst); rule chosen after seeing the data |
+| 7j | `cluster_scan.py prod512` | **running** (started 2026-12-03, ~20 h) | L = 512 for the pair (256,512) |
 
 ---
 
@@ -160,8 +162,8 @@ Notes:
 ### Step 6c — `critical.py`: flows at criticality (done)
 
 Plan: warm-start flows toward m²_c (sym.pt → m² = −2.6, −3.2, −3.80 at L = 8, then the same kernels at L = 16).
-**Status:** L = 8 done (attempt 3). L = 16 was deferred on 2026-11-19 and done on 2026-12-03 (attempt 4, forward KL);
-the pass is marginal, and a longer run is planned (see [Later](#6c-at-l--16-longer-run-planned)).
+**Status:** L = 8 done (attempt 3). L = 16 was deferred on 2026-11-19 and done on 2026-12-03 (attempt 4, forward KL,
+then a 2M-proposal long run). The long run agrees with the reference but its error estimate is not reliable ([3] fails).
 
 Check (`check_critical.py` → `runs/check_critical.log`): flow-MCMC agrees with the 6b Metropolis U₄ and χ at
 m² = −3.80 (6b grid index 6) for L = 8, 16, with jackknife blocks ≥ 10 τ_int and the M > 0 fraction at 0.5.
@@ -248,6 +250,46 @@ stretches of the chain), with held out *lower*. The check now compares the chang
 - A scan (≈ 7 m² points) for a flow-only Δσ_eff pair was judged not worth it. (8,16) would cost 3–5 h and only
   repeat Metropolis's 0.199(10). (16,32) needs L = 32 flows: days of training, and probably a new coverage hole.
 
+The 500k conclusions above were revised by the long run below: the cost and the error bars were both underestimated.
+
+#### Attempt 4, long run — 2M proposals (`critical_fkl.py 2000000`, `check_critical_fkl_long.py`; 21 min, 2026-12-03)
+
+Method: the same flow (`runs/crit_fkl_L16_m-3.80.pt`, no retraining) and the same seeds, 2M proposals. The reference
+is now Metropolis 6b combined with the independent 7d production cluster chain at the same couplings (300k updates;
+separate from the flow's training chain). The cluster chain alone gives U₄ to ± 0.0009, 5× better than Metropolis.
+
+Check (`check_critical_fkl_long.py` → `runs/check_critical_fkl_long.log`):
+- [0] The first 500k proposals and chain steps are identical to the 500k run. **Pass.**
+- [1] Metropolis vs cluster: U₄ 0.5930(43) vs 0.5904(9), z = +0.6; χ z = −0.3. Combined: U₄ 0.5905(8), χ 75.22(30). **Pass.**
+- [2] Flow MCMC vs combined: U₄ z = +0.9, χ z = +0.9. **Pass.**
+- [3] τ_int(M²) = 4512 proposals → 9 τ per block. **Fails** (need ≥ 10).
+
+| First N proposals | U₄ | z | χ | z | ESS |
+|---|---|---|---|---|---|
+| 500k | 0.6046 ± 0.0066 | +2.1 | 78.7 ± 1.5 | +2.3 | 0.0041 |
+| 1M | 0.5879 ± 0.0110 | −0.2 | 75.0 ± 2.3 | −0.1 | 0.0002 |
+| 2M | 0.5966 ± 0.0067 | +0.9 | 76.5 ± 1.4 | +0.9 | 0.0004 |
+
+Why [3] fails: the chain gets stuck on rare small-|M| proposals with huge weights.
+
+| Stuck for | From step | Proposal \|M\| | log w − median |
+|---|---|---|---|
+| 51,376 | 895k | 0.18 | 12.8 |
+| 10,385 | 687k | 0.25 | 10.2 |
+| 10,355 | 1.23M | 0.05 | 11.1 |
+
+The 51k-step stretch (2.6% of the run) is why the error *grew* from 500k to 1M, and why the 500k error bars (and its
+z = +2.1 against the tighter reference) were misleading. Smallest |M| proposed: 0.012.
+
+**Conclusion:**
+- No evidence of bias: at 2M, U₄ and χ agree with the reference (z = +0.9).
+- But the error bars are unreliable. τ_int is still growing with N (900 → 4512), and a longer run would likely
+  meet a heavier proposal still. This is the same rare-heavy-proposal problem as attempt 3, in milder form: forward KL
+  reaches the M ≈ 0 region but does not populate it in proportion.
+- Cost per independent sample on one core ≥ 4512 × 1.67 ms = 7.5 s: **≥ 247× Metropolis, ≥ 916× cluster** at L = 16
+  (a lower bound, since τ has not converged).
+- So the flow at L = 16 is "consistent but not usable for precision", and step 7's Δσ stays a cluster-algorithm result.
+
 ### Step 6d — `critical_cost.py`: the cost of sampling at the critical point (done)
 
 Idea: show m²_c and what one independent sample costs there, for local Metropolis and for the three methods used to
@@ -289,9 +331,10 @@ Check (`critical_cost.py` → `runs/critical_cost.log`; Python311, ~2 min):
   The Metropolis rows use the extrapolated τ ∝ L^{1.97}, because there are no Metropolis chains that large.
 - At L = 256 and m²_c, one independent sample costs ~1000× more with Metropolis than with the cluster algorithm.
 - The flow does not pay on one core. At L = 8 it costs 2–3× more per independent sample than Metropolis. At L = 16
-  reverse KL is biased (6c, attempt 3). With forward KL on cluster samples (6c, attempt 4) it is unbiased within 2σ
-  but costs 49× Metropolis and 183× cluster (added 2026-12-03; `plot_critical_cost.py` reads τ from
-  `runs/crit_fkl_samples_L16_N500000.npz`, and `critical_cost.py` was not rerun). It was not run at L = 128, 256.
+  reverse KL is biased (6c, attempt 3). With forward KL on cluster samples (6c, attempt 4) it agrees with the
+  reference, but rare heavy proposals stall the chain: it costs ≥ 247× Metropolis and ≥ 916× cluster, a lower bound
+  (added 2026-12-03; `plot_critical_cost.py` reads τ from `runs/crit_fkl_samples_L16_N2000000.npz`, and
+  `critical_cost.py` was not rerun). It was not run at L = 128, 256.
   Step 5's "1.5× more effective samples per second" timed the flow with torch's default
   threads on all cores (80 µs per proposal, plain q) against single-core Metropolis.
 - Correction to 6b: the "τ ~ L^2.5" there came from the per-L maxima of τ, which are noisy (~20% per point) and so
@@ -481,11 +524,53 @@ in use.
 - Shifting m² by 0.0005 moves Δσ_eff(128,256) by 0.007. The method confirms the quotient result once m²_c is known
   but is not an independent precision measurement, which is why the quotient method is the main estimator.
 
-**Open decision: the main fit for [8].** The pre-registered fit (all pairs, ω = 7/4) is excluded by its own χ²
-(26.9/4), so its pass or fail says little. Recommended: make the two-term fit of all pairs (ω = 7/4 and 2) the main
-fit, giving 0.1243(6) and a pass, and quote the spread across correction forms as a systematic:
-Δσ = 0.125 ± 0.001. This choice was made after seeing the data and should be reported as such. `check_quotient.py`
-[8] is unchanged until this is decided.
+#### 7i — the main fit for [8] (decided 2026-12-03)
+
+The pre-registered fit (all pairs, ω = 7/4) is excluded by its own χ² (26.9/4, p = 2×10⁻⁵), so its pass or fail says
+little. New rule in `check_quotient.py` [8], **adopted after seeing the data, and to be reported as such**:
+- A fit counts only if it describes the data: correlated χ² p-value > 0.05.
+- The main fit is the one using all pairs that does: two corrections, ω = 7/4 (analytic background in χ) and ω = 2
+  (irrelevant operators, lattice effects).
+- Systematic = half the spread of Δσ over the acceptable fits among {L ≥ 8, L ≥ 16} × {ω = 7/4; ω = 7/4 and 2}.
+
+`fit_multi` moved from `fit_study.py` to `quotient.py` so both use one implementation. `fit_study.py` reproduces
+`runs/fit_study.log` line for line.
+
+Check (`check_quotient.py` → `runs/check_quotient.log`): [1]–[8] pass.
+
+| Fit | Δσ | χ²/dof | p | |
+|---|---|---|---|---|
+| L ≥ 8, ω = 7/4 (pre-registered) | 0.1267(4) | 26.9/4 | 2×10⁻⁵ | excluded |
+| **L ≥ 8, ω = 7/4 and 2 (main)** | **0.1243(6)** | 3.5/3 | 0.33 | z = −1.2 |
+| L ≥ 16, ω = 7/4 | 0.1262(5) | 1.7/2 | 0.43 | |
+| L ≥ 16, ω = 7/4 and 2 | 0.1254(7) | 0.4/1 | 0.52 | |
+
+**Result: Δσ = 0.1243 ± 0.0006 (stat) ± 0.0009 (syst)**, i.e. 0.124 ± 0.001, consistent with 1/8 (z = −0.6 with both
+errors added in quadrature). The acceptable fits span 0.1243 … 0.1262.
+
+Note: `figures/step_7f_delta_sigma.png` still draws the cluster-pairs ω = 7/4 fit (0.1262(5)). That fit is
+acceptable, but it is not the main result.
+
+#### 7j — `cluster_scan.py prod512`: L = 512 (running, started 2026-12-03 evening)
+
+Parameters: L = 512, 8 points −3.8165 … −3.8305 (spacing 0.002, half of prod256's, centred on the (128,256) crossing
+−3.8233), 200k updates after 4000 thermalisation updates, seed 14, 8 workers. One update measured at 105 ms alone
+(20 ms at L = 256 the same day), so the estimate was ~10 h. Measured with 8 workers: 5000 updates in 29 min
+(348 ms/update, 3.3× slower than alone: 8 chains on 6 physical cores, plus memory bandwidth at this size), so **~20 h**
+in total. The first launch (21:30) was stopped right after its first checkpoint (update 5000, 21:59), and the run was
+restarted at ~22:05 with `CHECKPOINT_EVERY` = 2500 (a save every ~15 min); all 8 chains resumed at update 5000. That
+first log is in `runs/cluster_prod512_part1.log`. At ~22:19, right after the update-7500 save, it was stopped again and
+relaunched outside VS Code (started through WMI `Win32_Process.Create`, so closing VS Code does not kill it); all 8 chains
+resumed at 7500 (second log: `runs/cluster_prod512_part2.log`). Lid-close on AC was set to "Do nothing" for the night;
+restore it to Sleep afterwards. Each save prints a progress line to `runs/cluster_prod512.log`. If the run is
+interrupted, rerun the same command to resume.
+
+When it finishes:
+1. Add `"prod512"` to `quotient.CLUSTER_RUNS`, rerun `quotient.py`, `check_quotient.py`, `fit_study.py`.
+2. *Checks:* `check_quotient.py` [1]–[8] pass; τ_int(M²) at L = 512 still ~20–30 updates (flat); the (256,512) crossing
+   sits inside the grid, near −3.8234, with U₄ₓ near 0.61; reweighting overlap between neighbouring points as in
+   `check_reweight.py`.
+3. Expected: Δσ_eff(256,512) ≈ 0.125–0.126 ± 0.001. Report how the acceptable-fit spread (the systematic) changes.
 
 ---
 
@@ -496,7 +581,7 @@ fit, giving 0.1243(6) and a pass, and quote the spread across correction forms a
 | `python plot_setup.py` | `figures/step_2_coupling_schematic.png`, `step_1b_field_configurations.png`, `step_1_free_propagator.png` |
 | `python plot_quotient.py` | Step 7c–7f figures (below) |
 | `python plot_metropolis_demo.py` | `figures/step_1c_metropolis_vs_action.gif`, `.png` (after `metropolis_demo.py`; miniconda base) |
-| `python plot_critical_cost.py` | `figures/step_6d_critical_cost.png` (after `critical_cost.py` and `critical_fkl.py` on Python311; miniconda base) |
+| `python plot_critical_cost.py` | `figures/step_6d_critical_cost.png` (after `critical_cost.py` and `critical_fkl.py 2000000` on Python311; miniconda base) |
 | `python plot_presentation.py` | `figures/presentation/presentation_NN_*.png`: one before/after figure per slide (miniconda base, ~1 min; checks [01]–[11]) |
 
 **Presentation plots** (`figures/presentation/`, numbered in slide order). Each shows something going wrong next to
@@ -512,7 +597,7 @@ untouched.
 | 05 | Metropolis \|M\|(t) at m²_c: L = 8 (τ = 47) vs L = 32 (τ = 715) | τ matches `runs/critical_cost.npz` |
 | 06 | Step 6d cost figure | (step 6d) |
 | 07 | Untrained flow (S/V = 3.99) → trained (0.298) vs Metropolis (0.305) | Noise gives S/V = 4 exactly; trained within 5% |
-| 08 | Flow proposals at m² = −3.80: L = 8 covers M ≈ 0 (z = +1.7); L = 16 reverse KL hole \|M\| < 0.26 (z = +4.5) → L = 16 + forward KL reaches \|M\| = 0.03 (z = +1.5) | Reproduces 6c attempts 3 and 4; fixed panel asserts min \|M\| < 0.1 |
+| 08 | Flow proposals at m² = −3.80: L = 8 covers M ≈ 0 (z = +1.7); L = 16 reverse KL hole \|M\| < 0.26 (z = +4.5) → L = 16 + forward KL (2M) reaches \|M\| = 0.01 (z = +0.5), but one proposal at \|M\| = 0.18 held the chain for 51,376 steps | Reproduces 6c attempts 3 and 4 (long run); third panel asserts min \|M\| < 0.1 |
 | 09 | \|M\| over 3 CPU-s at L = 32: Metropolis 169 ms vs cluster 14 ms per independent sample (×12) | τ from the chains on disk |
 | 10 | One SW step at L = 64, m²_c: 867 clusters, the largest (71%) flips | \|φ\| unchanged; bonds join equal signs only. Shown: a draw where the largest cluster flipped (probability ½), as labelled |
 | 11 | Δσ_eff with Metropolis only (L ≤ 32) → with cluster pairs to (128,256) = 0.1260(10) | Value equals `runs/quotient.npz` |
@@ -535,9 +620,12 @@ imports beside its NumPy 2.4.6. It writes:
 - L transfer.
 - Noise-to-field GIF.
 
-### 6c at L = 16: longer run (planned)
+### 6c at L = 16: longer run (done 2026-12-03)
 
-Tabled 2026-12-03, to do later. Attempt 4 passes only marginally (see [step 6c](#step-6c--criticalpy-flows-at-criticality-done)):
+Done the same day; results are in step 6c, "Attempt 4, long run". The flow agrees with the reference, but [3] fails
+(τ grew to 4512) and the error bars are unreliable. The plan as written:
+
+Attempt 4 passes only marginally (see [step 6c](#step-6c--criticalpy-flows-at-criticality-done)):
 U₄ z = +1.5 and χ z = +2.0, both high; U₄ drifts 0.614 → 0.617 → 0.605 over 100k / 200k / 500k proposals; 11 τ per block.
 
 Plan, about 20 min: draw 2M proposals from the existing `runs/crit_fkl_L16_m-3.80.pt` at m² = −3.80 (no retraining)

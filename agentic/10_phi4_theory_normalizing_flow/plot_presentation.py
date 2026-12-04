@@ -8,7 +8,7 @@
   06 cost_at_critical_point copy of the step 6d figure
   07 flow_training          untrained vs trained flow vs Metropolis, L = 8, m2 = -2 (step 5 samples + a short Metropolis run)
   08 flow_blind_spot        flow proposals vs Metropolis at m2 = -3.80: L = 8 covers, L = 16 has the hole, L = 16 with
-                            forward KL covers it (6c samples, attempts 3 and 4)
+                            forward KL reaches it but rare heavy proposals stall the chain (6c attempts 3 and 4, 2M run)
   09 cluster_vs_metropolis  |M| per CPU second at L = 32, m2 = -3.825: Metropolis vs cluster (6b, 7d chains, 6d timings)
   10 what_a_cluster_is      one Swendsen-Wang step on an L = 64 field at m2_c (new run, s)
   11 result                 Delta_sigma_eff: Metropolis-reachable pairs vs with the cluster algorithm (runs/quotient.npz)
@@ -305,17 +305,17 @@ def flow_blind_spot():
     i = int(np.flatnonzero(np.isclose(fine["m2"], -3.80))[0])
     fig, axs = plt.subplots(1, 3, figsize=(15, 6), sharey=True)
     fig.subplots_adjust(left=0.06, right=0.985, bottom=0.12, top=0.72, wspace=0.07)
-    header(fig, "Reverse-KL training leaves a blind spot at L = 16; training on samples of $e^{-S}$ closes it",
-           r"$m^2 = -3.80$ (next to $m^2_c$), $\lambda = 1$; 500k proposals of the symmetrized flow (step 6c) vs the "
-           "Metropolis chain of step 6b. Accept/reject reweights what the\nflow proposes; it cannot fix a region the "
-           "flow never proposes. Reverse KL only scores the flow's own samples, so nothing tells it about the gap.\n"
-           "Adding forward KL on 6000 cluster-algorithm configurations closes it, but one independent sample then costs "
-           "~50× Metropolis.")
+    header(fig, "Reverse-KL training leaves a blind spot at L = 16; forward KL reaches it, but only just",
+           r"$m^2 = -3.80$ (next to $m^2_c$), $\lambda = 1$; symmetrized flow (step 6c) vs the Metropolis chain of step "
+           "6b. Accept/reject reweights what the flow proposes; it cannot fix a\nregion the flow never proposes. Reverse "
+           "KL only scores the flow's own samples, so nothing tells it about the gap. Forward KL on 6000 cluster-algorithm\n"
+           "configurations reaches it, but proposals there are so rare that each one carries a huge weight and holds "
+           "the chain: one independent sample costs ≥ 250× Metropolis.")
     edges = np.linspace(-1.1, 1.1, 89)
-    # (panel, L, samples file, title prefix, outcome): outcome "works" / "fails" / "fixed"
-    panels = ((axs[0], 8, f"crit_sym_samples_L8_N500000.npz", "L = 8, reverse KL", "works"),
-              (axs[1], 16, f"crit_sym_samples_L16_N500000.npz", "L = 16, reverse KL", "fails"),
-              (axs[2], 16, f"crit_fkl_samples_L16_N500000.npz", "L = 16, + forward KL", "fixed"))
+    # (panel, L, samples file, title prefix, outcome): outcome "works" / "fails" / "covered"
+    panels = ((axs[0], 8, "crit_sym_samples_L8_N500000.npz", "L = 8, reverse KL", "works"),
+              (axs[1], 16, "crit_sym_samples_L16_N500000.npz", "L = 16, reverse KL", "fails"),
+              (axs[2], 16, "crit_fkl_samples_L16_N2000000.npz", "L = 16, + forward KL", "covered"))
     for a, L, fname, name, outcome in panels:
         c = np.load(RUNS / fname)
         good = outcome != "fails"
@@ -326,22 +326,31 @@ def flow_blind_spot():
         a.hist(M_met, bins=edges, density=True, color=GRID, label="Metropolis ($e^{-S}$)")
         a.hist(c["M"], bins=edges, density=True, histtype="step", lw=2.5, color=FLOW if good else CL,
                label="flow proposals")
-        # Floor 3e-5: one proposal in one bin is 1 / (500k * 0.025) = 8e-5, so even the rarest proposals show.
-        a.set(yscale="log", ylim=(3e-5, 120), xlim=(-1.1, 1.1), xlabel="magnetization M")
-        verdict = f"$U_4$ agrees (z = {zU:+.1f})" if good else f"$U_4$ off by z = {zU:+.1f}"
+        # Floor 1e-5: one proposal in one bin is 1 / (N * 0.025) = 8e-5 (500k) or 2e-5 (2M), so even the rarest show.
+        a.set(yscale="log", ylim=(1e-5, 120), xlim=(-1.1, 1.1), xlabel="magnetization M")
+        verdict = {"works": f"$U_4$ agrees (z = {zU:+.1f})", "fails": f"$U_4$ off by z = {zU:+.1f}",
+                   "covered": f"$U_4$ z = {zU:+.1f}, error unreliable"}[outcome]
         a.set_title(f"{name}: {verdict}", fontsize=12.5)
-        tag(a, outcome.upper(), FLOW if good else CL)
+        tag(a, {"works": "WORKS", "fails": "FAILS", "covered": "COVERED,\nHEAVY WEIGHTS"}[outcome],
+            FLOW if outcome == "works" else CL)
         a.legend(fontsize=10, loc="upper left")
         if outcome == "fails":
             a.axvspan(-hole, hole, color=CL, alpha=0.12, lw=0)
             a.text(0, 8, f"no proposal\nwith |M| < {hole:.2f}", ha="center", fontsize=11.5, color=INK)
-        if outcome == "fixed":
-            a.text(0, 4e-2, f"proposals\nreach\n|M| = {hole:.2f}", ha="center", va="center", fontsize=11.5, color=INK)
+        if outcome == "covered":
+            # Longest stretch the chain sat on one proposal, and that proposal's |M| (6c long run: 51k steps, |M| 0.18).
+            starts = np.concatenate([[0], np.flatnonzero(np.diff(c["idx"]) != 0) + 1])
+            runs = np.diff(np.concatenate([starts, [len(c["idx"])]]))
+            k = int(np.argmax(runs))
+            stuck, M_stuck = int(runs[k]), float(c["M"][c["idx"][starts[k]]])
+            a.axvline(M_stuck, color=CL, lw=1.2, ls="--")
+            a.text(M_stuck + 0.03, 1.5e-4, f"one proposal at\n|M| = {abs(M_stuck):.2f} held\nthe chain for\n"
+                   f"{stuck:,} steps", fontsize=10, color=INK, va="center")
+            print(f"[08] {name}: longest stuck stretch {stuck} of {len(c['idx'])} steps, on a proposal with M = {M_stuck:+.3f}")
+            assert hole < 0.1, "forward-KL flow should propose inside the old |M| < 0.26 gap"
         print(f"[08] {name}: U4 flow MCMC {U_fl:.3f} ± {e_fl:.3f} vs Metropolis {U_met:.3f} ± {e_met:.3f} "
               f"(z = {zU:+.1f});  smallest |M| proposed {hole:.3f}")
         assert (abs(zU) < 3) if good else (zU > 3 and hole > 0.2)
-        if outcome == "fixed":
-            assert hole < 0.1, "forward-KL flow should propose inside the old |M| < 0.26 gap"
     axs[0].set_ylabel("density (log scale)")
     save(fig, "08_flow_blind_spot")
 

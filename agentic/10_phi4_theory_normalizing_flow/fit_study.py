@@ -13,22 +13,9 @@ Lattice units, lam = 1.  Run: python fit_study.py   (seconds)
 import numpy as np
 
 from delta_sigma import jk_err
-from quotient import COLS, fit_replicas, load_quotient
+from quotient import COLS, fit_multi, fit_replicas, load_quotient
 
 OMEGA_GRID = np.round(np.arange(0.25, 4.0001, 0.01), 2)
-
-
-def fit_multi(Ls, reps, omegas):
-    """Fit every replica to Delta_sigma + sum_i a_i L^(-omega_i), weights fixed from the full jackknife errors.
-    reps: (n_blocks + 1, n_pairs), row 0 the full estimate. Returns (parameter replicas, correlated chi^2, dof)."""
-    Ls = np.asarray(Ls, dtype=float)
-    err = jk_err(reps)
-    A = np.stack([np.ones_like(Ls)] + [Ls**-w for w in omegas], axis=1)
-    par = np.array([np.linalg.lstsq(A / err[:, None], row / err, rcond=None)[0] for row in reps])
-    res = reps[0] - A @ par[0]
-    loo = reps[1:]
-    cov = (len(loo) - 1) * np.cov(loo.T, bias=True)
-    return par, float(res @ np.linalg.solve(cov, res)), len(Ls) - A.shape[1]
 
 
 def profile(Ls, reps):

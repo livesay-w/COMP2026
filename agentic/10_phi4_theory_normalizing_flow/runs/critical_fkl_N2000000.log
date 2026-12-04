@@ -1,0 +1,3 @@
+﻿configs already done (crit_fkl_configs_L16.npz)
+flow already trained (crit_fkl_L16_m-3.80.pt)
+2000000 proposals + chain in 1258 s, acceptance 0.194

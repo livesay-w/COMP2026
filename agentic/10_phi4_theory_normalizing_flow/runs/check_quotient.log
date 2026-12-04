@@ -1,5 +1,5 @@
-﻿[1] synthetic, d = 0.0: crossings and Delta_sigma_eff of all 7 pairs match the exact values (worst 1.0e-14)
-[1] synthetic, d = 0.02: crossings and Delta_sigma_eff of all 7 pairs match the exact values (worst 4.4e-15)
+﻿[1] synthetic, d = 0.0: crossings and Delta_sigma_eff of all 7 pairs match the exact values (worst 4.0e-15)
+[1] synthetic, d = 0.02: crossings and Delta_sigma_eff of all 7 pairs match the exact values (worst 3.2e-15)
     weighted fit of 1/8 + 0.7 L^(-7/4) returns (0.125, 0.7)
 [2] Metropolis (8,16): quotient 0.178386   7a pipeline at U4 = 0.5784: 0.178386   difference -3.3e-16
 [2] Metropolis (12,24): quotient 0.161709   7a pipeline at U4 = 0.5926: 0.161709   difference -1.0e-15
@@ -22,18 +22,13 @@
 [7] clu  32, 64: m2_x = -3.8212 ± 0.0003,  U4_x = 0.6055 ± 0.0005,  Delta_sigma_eff = 0.1352 ± 0.0008
 [7] clu  64,128: m2_x = -3.8235 ± 0.0002,  U4_x = 0.6094 ± 0.0006,  Delta_sigma_eff = 0.1292 ± 0.0008
 [7] clu 128,256: m2_x = -3.8233 ± 0.0001,  U4_x = 0.6085 ± 0.0007,  Delta_sigma_eff = 0.1260 ± 0.0010
-[8] pairs L >=  8, omega = 1.00: Delta_sigma = 0.1204 ± 0.0006  (z = -7.5 vs 1/8)   chi2/dof = 13.4/4
-[8] pairs L >=  8, omega = 1.75: Delta_sigma = 0.1267 ± 0.0004  (z = +3.9 vs 1/8)   chi2/dof = 26.9/4
-[8] pairs L >=  8, omega = 2.00: Delta_sigma = 0.1279 ± 0.0004  (z = +7.0 vs 1/8)   chi2/dof = 56.8/4
-[8] pairs L >= 16, omega = 1.75: Delta_sigma = 0.1262 ± 0.0005  (z = +2.5 vs 1/8)   chi2/dof = 1.7/2
-python.exe : Traceback (most recent call last):
-At line:1 char:475
-+ ... "`r")+1) }; & "C:\Program Files\Python311\python.exe" -u check_quotie ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-  File "C:\Users\wrl62\COMP2026\agentic\10_phi4_theory_normalizing_flow\check_quotient.py", line 134, in <module>
-    assert abs(main[0, 0] - 0.125) < 3 * jk_err(main)[0]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError
+[8] (reference) pairs L >=  8, omega = 1.00: Delta_sigma = 0.1204 ± 0.0006  (z = -7.5)   chi2/dof = 13.4/4, p = 9.7e-03
+[8] (reference) pairs L >=  8, omega = 1.75: Delta_sigma = 0.1267 ± 0.0004  (z = +3.9)   chi2/dof = 26.9/4, p = 2.1e-05
+[8] (reference) pairs L >=  8, omega = 2.00: Delta_sigma = 0.1279 ± 0.0004  (z = +7.0)   chi2/dof = 56.8/4, p = 1.4e-11
+[8] (reference) pairs L >= 16, omega = 1.75: Delta_sigma = 0.1262 ± 0.0005  (z = +2.5)   chi2/dof = 1.7/2, p = 4.3e-01
+[8] L >=  8, omega = 1.75       : Delta_sigma = 0.1267 ± 0.0004  (z = +3.9)   chi2/dof = 26.9/4, p = 0.00  -> excluded (does not describe the data)
+[8] L >=  8, omega = 1.75 and 2.0: Delta_sigma = 0.1243 ± 0.0006  (z = -1.2)   chi2/dof = 3.5/3, p = 0.33
+[8] L >= 16, omega = 1.75       : Delta_sigma = 0.1262 ± 0.0005  (z = +2.5)   chi2/dof = 1.7/2, p = 0.43
+[8] L >= 16, omega = 1.75 and 2.0: Delta_sigma = 0.1254 ± 0.0007  (z = +0.5)   chi2/dof = 0.4/1, p = 0.52
+[8] main (all pairs, omega = 7/4 and 2): Delta_sigma = 0.1243 ± 0.0006 (stat) ± 0.0009 (syst, half-spread of 3 acceptable fits: 0.1243 ... 0.1262)
+All step-7c/7d checks passed.

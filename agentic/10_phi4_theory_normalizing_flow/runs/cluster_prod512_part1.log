@@ -1,0 +1,10 @@
+﻿cluster scan 'prod512': {'grids': {512: array([-3.8165, -3.8185, -3.8205, -3.8225, -3.8245, -3.8265, -3.8285,
+       -3.8305])}, 'lam': 1.0, 'n_updates': {512: 200000}, 'n_therm': {512: 4000}, 'step': 1.5, 'seed': 14}
+L=512  m2=-3.82050  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.81850  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.82250  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.82650  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.82850  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.82450  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.83050  checkpoint at update 5000 of 204000  (29 min)
+L=512  m2=-3.81650  checkpoint at update 5000 of 204000  (29 min)
